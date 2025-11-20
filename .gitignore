@@ -1,0 +1,45 @@
+# .gitignore for teoria_grafos
+# Ignore compiled object files
+*.o
+*.obj
+*.lo
+*.la
+*.lai
+
+# Ignore libraries and binaries
+*.a
+*.so
+*.dll
+*.dylib
+
+# Ignore executables (common names and patterns)
+main
+a.out
+*.out
+*.exe
+*.elf
+*.bin
+
+# Build directories
+build/
+bin/
+obj/
+
+# GCC/clang dependency files
+*.d
+
+# Precompiled headers
+*.gch
+
+# Editor backups and temp files
+*~
+*.swp
+*.swo
+*.tmp
+
+# macOS
+.DS_Store
+
+# Core dumps
+core
+core.*
