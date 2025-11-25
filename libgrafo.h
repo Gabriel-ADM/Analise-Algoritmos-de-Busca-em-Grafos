@@ -66,6 +66,8 @@ void addVerticeLista(GrafoLista *grafo, int origem, int destino);
 GrafoLista* loadGrafoLista(FILE *grafoFile);
 void grafoListaInfo(GrafoLista *grafo, char *arquivoSaida);
 void grafoListaDFS(GrafoLista *grafo, int verticeInicial, char *arquivoSaida);
+int grafoListaBFSDiametro(GrafoLista *grafo, int verticeInicial);
+int calculaDiametro(char *nomeArquivo);
 void grafoListaBFS(GrafoLista *grafo, int verticeInicial, char *arquivoSaida);
 void componentesConexosLista(GrafoLista *grafo, char*arquivoSaida);
 
@@ -73,7 +75,7 @@ void componentesConexosLista(GrafoLista *grafo, char*arquivoSaida);
 typedef struct GrafoMatriz {
     int qtVertices;
     int qtArestas;
-    int **matrizAdjacencia;
+    unsigned char **matrizAdjacencia;
 } GrafoMatriz;
 
 GrafoMatriz* alocarGrafoMatriz(FILE *grafoFile);

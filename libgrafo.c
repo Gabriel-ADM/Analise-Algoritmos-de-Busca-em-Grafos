@@ -125,7 +125,7 @@ ArvoreGeradora* criarArvore(int n) {
 
 void salvarArvore(ArvoreGeradora *arvore, char *nomeArquivo) {
     FILE *saida = criarArquivo(nomeArquivo);
-    fprintf(saida, "Vertice;Pai;Nivel;\n");
+    fprintf(saida, "Vertice;Pai;Nivel\n");
     for (int i = 0; i < arvore->qtVertices; i++) {
         // i+1 para imprimir 1..n
         fprintf(saida, "%d;%d;%d\n", i + 1, arvore->pai[i], arvore->nivel[i]);
@@ -259,6 +259,71 @@ void grafoListaDFS(GrafoLista *grafo, int verticeInicial, char *arquivoSaida) {
     liberaPilha(pilha);
 }
 
+int grafoListaBFSDiametro(GrafoLista *grafo, int verticeInicial) {
+    int n = grafo->qtVertices;
+    
+    int *visitados = calloc(n, sizeof(int));
+    int *nivel = calloc(n, sizeof(int));
+
+    Fila *fila = criarFila(n);
+    enfileirar(fila, verticeInicial);
+    
+    int idxInicial = verticeInicial - 1;
+    visitados[idxInicial] = 1;
+
+    int diametro = 0;
+    
+    while (!filaVazia(fila)) {
+        int u = desinfileirar(fila);
+        int idxU = u - 1;
+        
+        if (nivel[idxU] > diametro) {
+            diametro = nivel[idxU];
+        }
+
+        Vertice *adj = grafo->listaAdjacencia[idxU];
+        while (adj != NULL) {
+            int v = adj->vertice;
+            int idxV = v - 1;
+            
+            if (visitados[idxV] == 0) {
+                visitados[idxV] = 1;
+                nivel[idxV] = nivel[idxU] + 1;
+                enfileirar(fila, v);
+            }
+            adj = adj->proximo;
+        }
+    }
+
+    free(visitados);
+    liberaFila(fila);
+    free(nivel);
+
+    return diametro;
+}
+
+int calcula_diametro(char*nomeArquivo) {
+    FILE *grafoFile = lerArquivo(nomeArquivo);
+    GrafoLista *grafo = loadGrafoLista(grafoFile);
+    fclose(grafoFile);
+    int n = grafo->qtVertices;
+    int maiorDiametro = 0;
+    for (int i = 1; i <= n; i++)
+    {
+        int diametro_atual = grafoListaBFSDiametro(grafo, i);
+        if (diametro_atual > maiorDiametro)
+            maiorDiametro = diametro_atual;
+
+        // acompanhar processamento
+        if(i % 1000 == 0) printf("Processado: %d/%d | Maior atual: %d\r", i, n, maiorDiametro);
+    }
+    printf("\n\n=== Calculo de Diametro ===\n");
+    printf("Diametro do Grafo: %d\n", maiorDiametro);
+
+    liberaGrafoLista(grafo);
+    return maiorDiametro;
+}
+
 void grafoListaBFS(GrafoLista *grafo, int verticeInicial, char *arquivoSaida) {
     int n = grafo->qtVertices;
     
@@ -361,7 +426,7 @@ void componentesConexosLista(GrafoLista *grafo, char*arquivoSaida) {
                 tamanhoAtual++;
             }
         }
-        fprintf(saida, ";\n");
+        fprintf(saida, "\n");
         
         if (tamanhoAtual > maiorTamanho) maiorTamanho = tamanhoAtual;
         if (tamanhoAtual < menorTamanho) menorTamanho = tamanhoAtual;
@@ -385,10 +450,10 @@ GrafoMatriz* alocarGrafoMatriz(FILE *grafoFile)
     
     grafo->qtVertices = qtVertices;
     grafo->qtArestas = 0;
-    grafo->matrizAdjacencia = malloc((qtVertices) * sizeof(int *));
+    grafo->matrizAdjacencia = malloc((qtVertices) * sizeof(unsigned char *));
     for (int i = 0; i < qtVertices; i++)
     {
-        grafo->matrizAdjacencia[i] = malloc((qtVertices) * sizeof(int));
+        grafo->matrizAdjacencia[i] = malloc((qtVertices) * sizeof(unsigned char));
         for (int j = 0; j < qtVertices; j++)
         {
             grafo->matrizAdjacencia[i][j] = 0;
@@ -573,7 +638,7 @@ void componentesConexosMatriz(GrafoMatriz *grafo, char*arquivoSaida) {
                 fprintf(saida, " %d", v + 1);
             }
         }
-        fprintf(saida, ";\n");
+        fprintf(saida, "\n");
 
         if (tamanhoAtual > maiorTamanho) maiorTamanho = tamanhoAtual;
         if (tamanhoAtual < menorTamanho) menorTamanho = tamanhoAtual;

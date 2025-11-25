@@ -23,7 +23,6 @@ void grafoMagico(char *nomeEntrada, int verticeInicial, char *algoritmo) {
     char pastaSaida[512];
     sprintf(pastaSaida, "results/%s", nomeBase);
 
-    // Cria o diretório usando comando do sistema
     // "mkdir -p" cria a pasta (Linux/Mac/WSL)
     char comandoMkdir[1024];
     #ifdef _WIN32
@@ -34,19 +33,18 @@ void grafoMagico(char *nomeEntrada, int verticeInicial, char *algoritmo) {
     system(comandoMkdir);
     printf("Diretorio de saida: %s\n", pastaSaida);
 
-    // Buffers para armazenar os nomes finais dos arquivos
     char pListaInfo[512], pListaDFS[512], pListaBFS[512], pListaComp[512];
     char pMatrizInfo[512], pMatrizDFS[512], pMatrizBFS[512], pMatrizComp[512];
 
     montarArquivo(pListaInfo, pastaSaida, "saida_lista.txt");
     montarArquivo(pListaDFS, pastaSaida, "dfs_lista_saida.csv");
     montarArquivo(pListaBFS, pastaSaida, "bfs_lista_saida.csv");
-    montarArquivo(pListaComp, pastaSaida, "comp_conexos_lista.txt");
-
+    montarArquivo(pListaComp, pastaSaida, "comp_conexos_lista.csv");
+    
     montarArquivo(pMatrizInfo, pastaSaida, "saida_matriz.txt");
     montarArquivo(pMatrizDFS, pastaSaida, "dfs_matriz_saida.csv");
     montarArquivo(pMatrizBFS, pastaSaida, "bfs_matriz_saida.csv");
-    montarArquivo(pMatrizComp, pastaSaida, "comp_conexos_matriz.txt");
+    montarArquivo(pMatrizComp, pastaSaida, "comp_conexos_matriz.csv");
 
     FILE *grafoFile = lerArquivo(nomeEntrada);
     int n = getQtVertices(grafoFile);
@@ -54,14 +52,13 @@ void grafoMagico(char *nomeEntrada, int verticeInicial, char *algoritmo) {
 
     printf("\n--- [LISTA] ---");
     
-    GrafoLista* lista = loadGrafoLista(grafoFile);
-    grafoListaInfo(lista, pListaInfo);
-    
     clock_t inicio = clock();
+    GrafoLista* lista = loadGrafoLista(grafoFile);
     if (!strcmp(algoritmo, "BFS")) grafoListaBFS(lista, verticeInicial, pListaBFS);
     if (!strcmp(algoritmo, "DFS")) grafoListaDFS(lista, verticeInicial, pListaDFS);
     clock_t fim = clock();
     
+    grafoListaInfo(lista, pListaInfo);
     componentesConexosLista(lista, pListaComp);
     liberaGrafoLista(lista);
     
@@ -71,13 +68,13 @@ void grafoMagico(char *nomeEntrada, int verticeInicial, char *algoritmo) {
     
     rewind(grafoFile); // importante
     
-    GrafoMatriz* matriz = loadGrafoMatriz(grafoFile);
-    grafoMatrizInfo(matriz, pMatrizInfo);
     inicio = clock();
+    GrafoMatriz* matriz = loadGrafoMatriz(grafoFile);
     if (!strcmp(algoritmo, "BFS")) grafoMatrizBFS(matriz, verticeInicial, pMatrizBFS);
     if (!strcmp(algoritmo, "DFS")) grafoMatrizDFS(matriz, verticeInicial, pMatrizDFS);
     fim = clock();
     
+    grafoMatrizInfo(matriz, pMatrizInfo);
     componentesConexosMatriz(matriz, pMatrizComp);
     liberaGrafoMatriz(matriz);
     
@@ -108,6 +105,9 @@ int main(int argc, char const *argv[])
     } else {
         printf("Informe BFS ou DFS\n");
     }
+
+    int diametro = calcula_diametro(arquivo);
+    printf("Diametro de Grafo: %d", &diametro);
     
     return 0;
 }

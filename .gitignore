@@ -43,3 +43,18 @@ obj/
 # Core dumps
 core
 core.*
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# venv or virtual environment directories
+venv/
+env/
+.venv/
+.env/
+
+# ignore results file
+/results
